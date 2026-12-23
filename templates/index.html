@@ -10,7 +10,7 @@
   <canvas id="canvas" width="280" height="280"></canvas><br>
   <button class="btn" onclick="clearCanvas()"> Clear</button>
   <button class="btn" onclick="predict()">Predict</button>
-  <div id="result">Prediction: ...</div>
+  <div id="result" role="status" aria-live="polite">Prediction: ...</div>
 
   <script src="{{ url_for('static', filename='draw.js') }}"></script>
 </body>

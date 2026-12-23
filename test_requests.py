@@ -1,5 +1,6 @@
 import base64
 import io
+import os
 import runpy
 import unittest
 from pathlib import Path
@@ -19,7 +20,10 @@ class RequestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         script = Path(__file__).with_name("handwritting-recognition.py")
-        with patch("os.path.exists", return_value=True), patch.object(tf.keras.models, "load_model") as load:
+        with (
+            patch.dict(os.environ, DIGIT_MODEL_PATH=str(script)),
+            patch.object(tf.keras.models, "load_model") as load,
+        ):
             cls.client = runpy.run_path(str(script))["app"].test_client()
             cls.model = load.return_value
 

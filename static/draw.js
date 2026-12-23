@@ -4,6 +4,30 @@ ctx.fillStyle = 'white';
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
 let activePointer = null;
+const snapshots = [];
+const undoButton = document.getElementById('undo');
+
+function remember() {
+  if (snapshots.length === 20) snapshots.shift();
+  snapshots.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  undoButton.disabled = false;
+}
+
+function undo() {
+  if (!snapshots.length) return;
+  activePointer = null;
+  ctx.putImageData(snapshots.pop(), 0, 0);
+  undoButton.disabled = !snapshots.length;
+  resetResult();
+}
+
+undoButton.addEventListener('click', undo);
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z' && !event.shiftKey) {
+    event.preventDefault();
+    undo();
+  }
+});
 
 function point(event) {
   const rect = canvas.getBoundingClientRect();
@@ -16,6 +40,7 @@ function point(event) {
 canvas.addEventListener('pointerdown', event => {
   if (activePointer !== null || event.button !== 0) return;
   resetResult();
+  remember();
   activePointer = event.pointerId;
   canvas.setPointerCapture(activePointer);
   const [x, y] = point(event);
@@ -45,6 +70,8 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 
 function clearCanvas() {
+  activePointer = null;
+  remember();
   ctx.fillStyle = 'white';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   resetResult();

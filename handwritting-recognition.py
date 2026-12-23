@@ -20,18 +20,13 @@ def create_model():
     model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=['accuracy'])
     return model
 
-# Load MNIST data
-(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
-x_train = x_train.astype("float32") / 255.0
-x_test = x_test.astype("float32") / 255.0
-x_train = np.expand_dims(x_train, -1)
-x_test = np.expand_dims(x_test, -1)
-
-# Train or load model
+# Only training requires the MNIST dataset.
 MODEL_PATH = "mnist_cnn.h5"
 if os.path.exists(MODEL_PATH):
-    model = tf.keras.models.load_model(MODEL_PATH)
+    model = tf.keras.models.load_model(MODEL_PATH, compile=False)
 else:
+    (x_train, y_train), _ = tf.keras.datasets.mnist.load_data()
+    x_train = np.expand_dims(x_train.astype("float32") / 255.0, -1)
     model = create_model()
     model.fit(x_train, y_train, epochs=3, validation_split=0.1, verbose=1)
     model.save(MODEL_PATH)

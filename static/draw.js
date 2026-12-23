@@ -100,7 +100,13 @@ async function predict() {
       result.textContent = data.error || 'Please try again.';
       return;
     }
+    const scores = data.matches.map(({digit, score}) =>
+      digit + ' (' + (100 * score).toFixed(1) + '%)'
+    );
     result.textContent = 'Prediction: ' + data.prediction;
+    const details = document.createElement('small');
+    details.textContent = 'Top scores: ' + scores.join(' · ');
+    result.append(details);
   } catch {
     if (current === revision) result.textContent = 'Unable to reach the recognizer. Try again.';
   }

@@ -35,15 +35,34 @@ else:
 
 app = Flask(__name__, root_path=os.path.dirname(os.path.abspath(__file__)))
 
+app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+
+
+@app.errorhandler(413)
+def too_large(_error):
+    return jsonify(error="Request exceeds 2 MiB."), 413
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
 
 @app.route("/predict", methods=["POST"])
 def predict():
-    data = request.get_json()
-    img_data = data['image'].split(",")[1]
-    img = Image.open(io.BytesIO(base64.b64decode(img_data))).convert("L")
+    data = request.get_json(silent=True)
+    source = data.get("image") if isinstance(data, dict) else None
+    if not isinstance(source, str) or not source.startswith("data:image/png;base64,"):
+        return jsonify(error="Expected a PNG data URL in the image field."), 400
+    try:
+        raw = base64.b64decode(source.partition(",")[2], validate=True)
+        with Image.open(io.BytesIO(raw), formats=["PNG"]) as image:
+            if max(image.size) > 2048:
+                return jsonify(error="Image dimensions exceed 2048 pixels."), 413
+            rgba = image.convert("RGBA")
+            background = Image.new("RGBA", image.size, "white")
+            img = Image.alpha_composite(background, rgba).convert("L")
+    except (ValueError, OSError, Image.DecompressionBombError):
+        return jsonify(error="Could not decode the PNG image."), 400
     img = ImageOps.invert(img)
     img = img.resize((28, 28))
     arr = np.array(img).astype("float32") / 255.0

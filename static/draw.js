@@ -3,20 +3,44 @@ let ctx = canvas.getContext('2d');
 ctx.fillStyle = 'white';
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-let drawing = false;
-canvas.addEventListener('mousedown', e => { drawing = true; draw(e); });
-canvas.addEventListener('mouseup', e => { drawing = false; ctx.beginPath(); });
-canvas.addEventListener('mousemove', draw);
+let activePointer = null;
 
-function draw(e) {
-  if (!drawing) return;
+function point(event) {
+  const rect = canvas.getBoundingClientRect();
+  return [
+    (event.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth,
+    (event.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight
+  ];
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (activePointer !== null || event.button !== 0) return;
+  activePointer = event.pointerId;
+  canvas.setPointerCapture(activePointer);
+  const [x, y] = point(event);
+  ctx.fillStyle = 'black';
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== activePointer) return;
   ctx.lineWidth = 20;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'black';
-  ctx.lineTo(e.offsetX, e.offsetY);
+  ctx.lineJoin = 'round';
+  ctx.lineTo(...point(event));
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(e.offsetX, e.offsetY);
+  ctx.moveTo(...point(event));
+});
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(type, event => {
+    if (event.pointerId === activePointer) activePointer = null;
+  });
 }
 
 function clearCanvas() {

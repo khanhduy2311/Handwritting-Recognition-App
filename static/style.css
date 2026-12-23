@@ -21,6 +21,7 @@ h2 {
   background: #fff;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   cursor: crosshair;
+  touch-action: none;
 }
 .btn {
   margin: 15px 10px;

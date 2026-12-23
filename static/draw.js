@@ -105,3 +105,10 @@ async function predict() {
     if (current === revision) result.textContent = 'Unable to reach the recognizer. Try again.';
   }
 }
+
+document.getElementById('download').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = 'digit.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});

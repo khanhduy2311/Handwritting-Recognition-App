@@ -21,7 +21,7 @@ def create_model():
     return model
 
 # Only training requires the MNIST dataset.
-MODEL_PATH = "mnist_cnn.h5"
+MODEL_PATH = os.environ.get("DIGIT_MODEL_PATH", "mnist_cnn.h5")
 if os.path.exists(MODEL_PATH):
     model = tf.keras.models.load_model(MODEL_PATH, compile=False)
 else:
@@ -29,6 +29,7 @@ else:
     x_train = np.expand_dims(x_train.astype("float32") / 255.0, -1)
     model = create_model()
     model.fit(x_train, y_train, epochs=3, validation_split=0.1, verbose=1)
+    os.makedirs(os.path.dirname(os.path.abspath(MODEL_PATH)), exist_ok=True)
     model.save(MODEL_PATH)
 
 # UI
@@ -74,4 +75,4 @@ def predict():
     return jsonify(prediction=digit, matches=matches)
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("DIGIT_DEBUG") == "1")

@@ -23,4 +23,4 @@ Open [localhost:5000](http://127.0.0.1:5000/) once the server starts. Draw a dig
 
 The first run downloads MNIST if needed, trains for three epochs and saves `mnist_cnn.h5` in the working directory. Later runs load this file directly. To retrain, stop the server and rename the file before starting again.
 
-The server runs in Flask debug mode. Use it for local development only.
+Set `DIGIT_MODEL_PATH` to choose a trusted local checkpoint such as `models/digit.keras`. The default is `mnist_cnn.h5`. Debug mode is off by default. Set `DIGIT_DEBUG=1` only for local debugging.

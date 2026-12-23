@@ -1,6 +1,7 @@
 """Check saved-model startup without downloading data or training a network."""
 import base64
 import io
+import os
 import runpy
 import unittest
 from pathlib import Path
@@ -20,6 +21,7 @@ class SavedModelTest(unittest.TestCase):
             return str(path) == "mnist_cnn.h5" or exists(Path(path))
 
         with (
+            patch.dict(os.environ, DIGIT_MODEL_PATH='mnist_cnn.h5'),
             patch.object(tf.keras.datasets.mnist, "load_data",
                          side_effect=AssertionError("Unexpected dataset access")),
             patch.object(tf.keras.models, "load_model") as load,

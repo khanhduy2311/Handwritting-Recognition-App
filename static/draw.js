@@ -15,6 +15,7 @@ function point(event) {
 
 canvas.addEventListener('pointerdown', event => {
   if (activePointer !== null || event.button !== 0) return;
+  resetResult();
   activePointer = event.pointerId;
   canvas.setPointerCapture(activePointer);
   const [x, y] = point(event);
@@ -46,18 +47,34 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 function clearCanvas() {
   ctx.fillStyle = 'white';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  document.getElementById('result').innerText = 'Prediction: ...';
+  resetResult();
 }
 
-function predict() {
-  let dataURL = canvas.toDataURL('image/png');
-  fetch('/predict', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image: dataURL })
-  })
-  .then(res => res.json())
-  .then(data => {
-    document.getElementById('result').innerText = 'Prediction: ' + data.prediction;
-  });
+const result = document.getElementById('result');
+let revision = 0;
+
+function resetResult() {
+  revision++;
+  result.textContent = 'Prediction: ...';
+}
+
+async function predict() {
+  const current = ++revision;
+  result.textContent = 'Predicting…';
+  try {
+    const response = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({image: canvas.toDataURL('image/png')})
+    });
+    const data = await response.json();
+    if (current !== revision) return;
+    if (!response.ok) {
+      result.textContent = data.error || 'Please try again.';
+      return;
+    }
+    result.textContent = 'Prediction: ' + data.prediction;
+  } catch {
+    if (current === revision) result.textContent = 'Unable to reach the recognizer. Try again.';
+  }
 }

@@ -2,18 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Digit Recognizer</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h2> Draw a digit (0–9)</h2>
-  <canvas id="canvas" width="280" height="280"></canvas><br>
-  <button class="btn" id="undo" disabled>Undo</button>
-  <button class="btn" onclick="clearCanvas()"> Clear</button>
-  <button class="btn" onclick="predict()">Predict</button>
-  <button class="btn" id="download">Save PNG</button>
-  <div id="result" role="status" aria-live="polite">Prediction: ...</div>
-
+  <main>
+    <h1>Draw a digit (0–9)</h1>
+    <canvas id="canvas" width="280" height="280" aria-label="Digit drawing area">
+      Drawing requires a browser with canvas support.
+    </canvas>
+    <div class="controls">
+      <button class="btn" id="undo" disabled>Undo</button>
+      <button class="btn" onclick="clearCanvas()">Clear</button>
+      <button class="btn" id="download">Save PNG</button>
+      <button class="btn primary" onclick="predict()">Predict</button>
+    </div>
+    <div id="result" role="status" aria-live="polite">Prediction: ...</div>
+  </main>
   <script src="{{ url_for('static', filename='draw.js') }}"></script>
 </body>
 </html>

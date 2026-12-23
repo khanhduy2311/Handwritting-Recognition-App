@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Digit Recognizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h2> Draw a digit (0–9)</h2>
+  <canvas id="canvas" width="280" height="280"></canvas><br>
+  <button class="btn" onclick="clearCanvas()"> Clear</button>
+  <button class="btn" onclick="predict()">Predict</button>
+  <div id="result">Prediction: ...</div>
+
+  <script src="{{ url_for('static', filename='draw.js') }}"></script>
+</body>
+</html>

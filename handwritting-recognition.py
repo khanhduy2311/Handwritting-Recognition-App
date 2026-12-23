@@ -2,7 +2,7 @@ import os
 import io
 import base64
 import numpy as np
-from flask import Flask, render_template_string, request, jsonify
+from flask import Flask, render_template, request, jsonify
 from PIL import Image, ImageOps
 import tensorflow as tf
 
@@ -33,126 +33,11 @@ else:
 
 # UI
 
-app = Flask(__name__)
-
-HTML_PAGE = """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Digit Recognizer</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      color: #333;
-    }
-    h2 {
-      font-size: 28px;
-      margin-bottom: 20px;
-      color: #222;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    }
-    #canvas {
-      border: 2px solid #444;
-      border-radius: 16px;
-      background: #fff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      cursor: crosshair;
-    }
-    .btn {
-      margin: 15px 10px;
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-      color: #fff;
-      background: #4a90e2;
-      transition: all 0.3s ease;
-    }
-    .btn:hover {
-      background: #357ABD;
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
-    #result {
-      margin-top: 20px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #222;
-      padding: 12px 20px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.8);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      display: inline-block;
-      min-width: 200px;
-    }
-  </style>
-</head>
-<body>
-  <h2> Draw a digit (0–9)</h2>
-  <canvas id="canvas" width="280" height="280"></canvas><br>
-  <button class="btn" onclick="clearCanvas()"> Clear</button>
-  <button class="btn" onclick="predict()">Predict</button>
-  <div id="result">Prediction: ...</div>
-
-  <script>
-    let canvas = document.getElementById('canvas');
-    let ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    let drawing = false;
-    canvas.addEventListener('mousedown', e => { drawing = true; draw(e); });
-    canvas.addEventListener('mouseup', e => { drawing = false; ctx.beginPath(); });
-    canvas.addEventListener('mousemove', draw);
-
-    function draw(e) {
-      if (!drawing) return;
-      ctx.lineWidth = 20;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = 'black';
-      ctx.lineTo(e.offsetX, e.offsetY);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(e.offsetX, e.offsetY);
-    }
-
-    function clearCanvas() {
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      document.getElementById('result').innerText = 'Prediction: ...';
-    }
-
-    function predict() {
-      let dataURL = canvas.toDataURL('image/png');
-      fetch('/predict', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: dataURL })
-      })
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById('result').innerText = 'Prediction: ' + data.prediction;
-      });
-    }
-  </script>
-</body>
-</html>
-"""
-
+app = Flask(__name__, root_path=os.path.dirname(os.path.abspath(__file__)))
 
 @app.route("/")
 def index():
-    return render_template_string(HTML_PAGE)
+    return render_template("index.html")
 
 @app.route("/predict", methods=["POST"])
 def predict():

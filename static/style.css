@@ -52,3 +52,10 @@ h2 {
   display: inline-block;
   min-width: 200px;
 }
+
+#result small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: normal;
+}

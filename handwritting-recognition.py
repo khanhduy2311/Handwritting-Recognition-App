@@ -69,7 +69,9 @@ def predict():
     arr = np.expand_dims(arr, axis=(0, -1))
     pred = model.predict(arr)[0]
     digit = int(np.argmax(pred))
-    return jsonify({"prediction": digit})
+    matches = [{"digit": int(i), "score": float(pred[i])}
+               for i in np.argsort(-pred, kind="stable")[:3]]
+    return jsonify(prediction=digit, matches=matches)
 
 if __name__ == "__main__":
     app.run(debug=True)

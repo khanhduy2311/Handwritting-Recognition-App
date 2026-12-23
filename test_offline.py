@@ -35,7 +35,10 @@ class SavedModelTest(unittest.TestCase):
         encoded = base64.b64encode(image.getvalue()).decode("ascii")
         response = client.post("/predict", json={"image": "data:image/png;base64," + encoded})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json(), {"prediction": 7})
+        body = response.get_json()
+        self.assertEqual(body["prediction"], 7)
+        self.assertEqual(len(body["matches"]), 3)
+        self.assertEqual(body["matches"][0], {"digit": 7, "score": 1.0})
         pixels = model.predict.call_args.args[0]
         self.assertEqual(pixels.shape, (1, 28, 28, 1))
         self.assertEqual(pixels.dtype, np.float32)

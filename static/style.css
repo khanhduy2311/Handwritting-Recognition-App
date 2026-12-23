@@ -1,58 +1,58 @@
+* { box-sizing: border-box; }
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
   margin: 0;
-  color: #333;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #bfeee8, #ced6f6);
+  color: #162b49;
+  font: 16px system-ui, sans-serif;
 }
-h2 {
-  font-size: 28px;
-  margin-bottom: 20px;
-  color: #222;
-  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+main {
+  width: min(100%, 368px);
+  min-width: 0;
+  padding: 20px 16px;
+  text-align: center;
 }
+h1 { margin: 0 0 18px; font-size: 26px; }
 #canvas {
-  border: 2px solid #444;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  cursor: crosshair;
+  width: min(100%, 284px);
+  height: auto;
+  border: 2px solid #254568;
+  border-radius: 12px;
+  background: white;
   touch-action: none;
+  cursor: crosshair;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px auto;
+  max-width: 284px;
 }
 .btn {
-  margin: 15px 10px;
-  padding: 12px 24px;
-  font-size: 16px;
-  border: none;
+  border: 1px solid #537095;
+  background: #fff;
+  color: inherit;
+  min-height: 44px;
   border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: bold;
-  color: #fff;
-  background: #4a90e2;
-  transition: all 0.3s ease;
 }
-.btn:hover {
-  background: #357ABD;
-  transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
+.primary { background: #193e81; color: white; }
+.btn:hover:enabled { box-shadow: 0 2px 6px #17335a40; }
+.btn:focus-visible { outline: 3px solid #172d53; outline-offset: 2px; }
+.btn:disabled { opacity: .55; cursor: default; }
 #result {
-  margin-top: 20px;
-  font-size: 24px;
-  font-weight: bold;
-  color: #222;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.8);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  display: inline-block;
-  min-width: 200px;
+  background: #ffffffcc;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 21px;
+  font-weight: 600;
 }
-
 #result small {
   display: block;
   margin-top: 8px;
